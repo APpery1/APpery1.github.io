@@ -18,8 +18,17 @@ desktop.ini
 *.tmp
 *.bak
 
-# 本地模型工程、验收截图与参考图，不进入公开仓库
-blender/
+# Blender 只提交经过检查的公开副本；原件、自动备份和渲染留在本地
+/blender/*
+!/blender/README.md
+!/blender/source/
+/blender/source/*
+!/blender/source/city-v1.blend
+!/blender/source/city-v2.blend
+!/blender/source/city-v3.blend
+!/blender/source/layout_validation.json
+
+# 本地验收截图与参考图
 evidence/
 example/
 
