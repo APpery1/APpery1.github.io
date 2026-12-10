@@ -919,6 +919,85 @@
     bottom: 103px;
   }
 }
+/* One shelf for camera controls; secondary actions open above it. */
+.city-toolbar {
+  --shelf: #fffef2;
+  --shelf-line: #c5cebc;
+  --shelf-ink: #294936;
+  --shelf-active: #e5eddf;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  bottom: max(36px, calc(env(safe-area-inset-bottom) + 16px));
+  padding: 2px;
+  background: var(--shelf);
+  border: 1px solid var(--shelf-line);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px #18362420;
+}
+[data-theme="night"] .city-toolbar {
+  --shelf: #263e37;
+  --shelf-line: #657a6d;
+  --shelf-ink: #eef1df;
+  --shelf-active: #415b4c;
+}
+.city-toolbar .zoom-controls,
+[data-theme] .city-toolbar button {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--shelf-ink);
+}
+.city-toolbar .zoom-controls {
+  flex-direction: row;
+  border-inline: 1px solid var(--shelf-line);
+  border-radius: 0;
+  overflow: visible;
+}
+[data-theme] .city-toolbar .zoom-controls { background: transparent; }
+.city-toolbar .zoom-controls > span {
+  width: 4ch;
+  text-align: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.city-toolbar button, .city-toolbar .zoom-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 5px;
+}
+[data-theme] .city-toolbar button:is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--shelf-active);
+}
+.city-toolbar .map-tools-toggle { gap: 7px; padding: 0 11px; font-size: 13px; }
+.city-tool-drawer:not([hidden]) { display: grid; }
+.city-tool-drawer {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  width: min(280px, calc(100vw - 24px));
+  max-height: calc(100dvh - 146px);
+  overflow: auto;
+  padding: 6px;
+  background: var(--shelf);
+  border: 1px solid var(--shelf-line);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px #18362420;
+}
+.city-toolbar .city-tool-drawer button {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.is-outside .guide-button { min-height: 40px; font-size: 13px; }
+.is-outside .guide-button span { display: inline; }
+@media (max-width: 760px) {
+  .city-toolbar { right: max(12px, env(safe-area-inset-right)); }
+  .city-map-help { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .model-marker {
     transition: none;

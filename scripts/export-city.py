@@ -1,21 +1,32 @@
-"""Export city-v2.blend without saving the source.
-Run: blender --background blender/city-v2.blend --python-exit-code 1 --python scripts/export-city.py
+"""Export city-v3.blend without saving the source.
+Run: blender --background blender/city-v3.blend --python-exit-code 1 --python scripts/export-city.py
 Static meshes are batched by material and destination. Animated transforms remain separate.
 """
 import bpy, json, os, hashlib, math, time
 from collections import defaultdict
 from mathutils import Vector, Matrix, Euler
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE=os.path.join(ROOT,'blender','city-v2.blend')
+SOURCE=os.path.join(ROOT,'blender','city-v3.blend')
 OUT=os.path.join(ROOT,'evidence','model-export')
 os.makedirs(OUT,exist_ok=True)
-assert os.path.samefile(bpy.data.filepath,SOURCE), 'Open blender/city-v2.blend first'
+assert os.path.samefile(bpy.data.filepath,SOURCE), 'Open blender/city-v3.blend first'
 source_bytes=open(SOURCE,'rb').read()
 source_hash=hashlib.sha256(source_bytes).hexdigest()
 scene=bpy.context.scene
 scene.frame_set(1)
 bpy.context.view_layer.update()
-original=list(scene.objects)
+# Exclude the retired arcade hierarchy from the web scene, not the editable source.
+arcade=scene.objects['HOUSE 27 | move entire building']
+excluded={arcade, *arcade.children_recursive}
+# A render-hidden collection may contain objects whose own hide_render is False.
+# Follow collection paths so a second, visible link still includes the object.
+def render_members(layer):
+ if layer.exclude or layer.collection.hide_render:return
+ yield from layer.collection.objects
+ for child in layer.children:yield from render_members(child)
+renderable=set(render_members(bpy.context.view_layer.layer_collection))
+original=[o for o in scene.objects if o not in excluded and o in renderable]
+geometry=[o for o in original if o.type in {'MESH','CURVE','FONT'} and not o.hide_render and o.name!='Studio ground']
 deps=bpy.context.evaluated_depsgraph_get()
 clock=scene.objects['Town clock']
 hands={scene.objects['Exchange clock | '+part]:part for part in ('hour','minute')}
@@ -28,15 +39,9 @@ def box_bounds(objects):
  pts=[o.matrix_world@Vector(c) for o in objects if o.type in {'MESH','CURVE'} for c in o.bound_box]
  return {'min':coords(Vector((min(p.x for p in pts),min(p.y for p in pts),min(p.z for p in pts)))), 'max':coords(Vector((max(p.x for p in pts),max(p.y for p in pts),max(p.z for p in pts))))}
 def center(o):return sum((o.matrix_world@Vector(c) for c in o.bound_box),Vector())/8
-houses=[o for o in original if o.get('city_role')=='house_root']
-game=min(houses,key=lambda o:(center(o.children_recursive[0])-Vector((-9,-46,0))).length) if houses else None
-# Find the existing street-front shop nearest the central foreground.
-if houses:
- game=min(houses,key=lambda o:sum(((box_bounds(o.children_recursive)['min'][j]+box_bounds(o.children_recursive)['max'][j])*.5-v)**2 for j,v in [(0,-9),(2,47)]))
-game_parts=set(game.children_recursive) if game else set()
 def destination(o):
- if o in game_parts:return 'game'
  groups={c.name for c in o.users_collection}
+ if groups & {'05 | Gothic Post - the seal hall','09 | Stone post hall - street fittings','10 | Recessed post wicket'}:return 'contact'
  for col,id in [('05 Observatory','research'),('06 Civic Hall','docs'),('07 Glass Tower','projects'),('08 Airport','airport'),('04 Viaduct','highway')]:
   if col in groups:return id
  for col in groups:
@@ -46,7 +51,7 @@ def destination(o):
   x=center(o).x
   return 'album' if x < -20 else ('contact' if x<15 else 'about')
  # Tile/roof refinement curves retain their actual world positions.
- if '17 Roof Details' in groups and o not in game_parts:
+ if '17 Roof Details' in groups:
   p=center(o)
   if -19<p.x<10 and 27<p.y<43:return 'docs'
   if -13<p.x<9 and -36<p.y<-22:return 'contact'
@@ -58,38 +63,44 @@ def nearest_animated(o):
   if p in animated:return p
   p=p.parent
  return None
-metadata={'source':'blender/city-v2.blend','motionDuration':(traffic_end-scene.frame_start)/scene.render.fps,'sourceSha256':source_hash,'sourceObjects':len(original),'fps':scene.render.fps,'duration':(scene.frame_end-scene.frame_start+1)/scene.render.fps,'camera':{'position':coords(scene.camera.matrix_world.translation),'rotation':list(scene.camera.matrix_world.to_quaternion()),'orthoScale':scene.camera.data.ortho_scale},'landmarks':{},'animations':[]}
-for id in ['about','projects','research','docs','album','contact','game','airport','highway']:
- objs=[o for o in original if destination(o)==id and o.type in {'MESH','CURVE'}]
+metadata={'source':'blender/city-v3.blend','motionDuration':(traffic_end-scene.frame_start)/scene.render.fps,'sourceSha256':source_hash,'sourceObjects':len(scene.objects),'fps':scene.render.fps,'duration':(scene.frame_end-scene.frame_start+1)/scene.render.fps,'camera':{'position':coords(scene.camera.matrix_world.translation),'rotation':list(scene.camera.matrix_world.to_quaternion()),'orthoScale':scene.camera.data.ortho_scale},'landmarks':{},'animations':[]}
+for id in ['about','projects','research','docs','album','contact','airport','highway']:
+ objs=[o for o in geometry if destination(o)==id and o.type in {'MESH','CURVE'}]
  b=box_bounds(objs)
  # Y-up conversion reverses Z min/max.
  if b['min'][2]>b['max'][2]:b['min'][2],b['max'][2]=b['max'][2],b['min'][2]
  metadata['landmarks'][id]={'bounds':b,'objects':len(objs)}
-metadata['gameHouse']=game.name if game else None
+metadata['excludedArcadeObjects']=len(excluded)
 # Save transform samples independently; the Node pipeline writes a standard glTF clip.
 def fcurves(o):
  action=o.animation_data.action
  slot=o.animation_data.action_slot
  return [fc for layer in action.layers for strip in layer.strips for fc in strip.channelbag(slot).fcurves]
 anim_ids={o:'motion_%03d'%i for i,o in enumerate(sorted(animated,key=lambda o:o.name))}
+tracks={}
+parents={o:nearest_animated(o.parent) for o in traffic}
 for o,name in anim_ids.items():
  if o in hands:continue
- curves=fcurves(o)
- paths={fc.data_path for fc in curves}
+ paths={fc.data_path for fc in fcurves(o)}
  track={'node':name,'source':o.name,'role':o.get('city_role','part')}
- for path,key,width in [('location','translation',3),('rotation_euler','rotation',4),('scale','scale',3)]:
-  if path not in paths:continue
-  base=list(getattr(o,path))
-  channels={fc.array_index:fc for fc in curves if fc.data_path==path}
-  values=[]
-  for frame in range(scene.frame_start,traffic_end+1):
-   v=[channels[i].evaluate(frame) if i in channels else base[i] for i in range(3)]
-   if path=='rotation_euler':
-    q=Euler(v,o.rotation_mode).to_quaternion();values.extend([q.x,q.z,-q.y,q.w])
-   elif path=='scale':values.extend([v[0],v[2],v[1]])
-   else:values.extend([v[0],v[2],-v[1]])
-  track[key]=values
+ for path,key in [('location','translation'),('rotation_euler','rotation'),('scale','scale')]:
+  if path in paths:track[key]=[]
+ tracks[o]=track
  metadata['animations'].append(track)
+# Sample evaluated local poses: raw F-curves omit delta_location and parent offsets.
+for frame in range(scene.frame_start,traffic_end+1):
+ scene.frame_set(frame)
+ for o,track in tracks.items():
+  parent=parents[o]
+  m=parent.matrix_world.inverted()@o.matrix_world if parent else o.matrix_world
+  v,q,s=m.decompose()
+  if 'translation' in track:track['translation'].extend((v.x,v.z,-v.y))
+  if 'scale' in track:track['scale'].extend((s.x,s.z,s.y))
+  if 'rotation' in track:
+   xyzw=(q.x,q.z,-q.y,q.w)
+   prev=track['rotation'][-4:]
+   if sum(a*b for a,b in zip(prev,xyzw))<0:xyzw=tuple(-a for a in xyzw)
+   track['rotation'].extend(xyzw)
 # glTF has no portable equivalent to Blender's clock, world and material drivers.
 # Sample the evaluated source once per quarter-hour, including both dawn endpoints.
 sun=next(o for o in original if o.type=='LIGHT' and o.data.type=='SUN')
@@ -103,7 +114,7 @@ metadata['daylight']=daylight
 scene.frame_set(1)
 # Build an export-only scene. The user's opened source is never saved or altered.
 export_scene=bpy.data.scenes.new('Web export')
-bpy.context.window.scene=export_scene
+# Keep the source dependency graph active while reading evaluated transforms.
 clones={}
 for o,name in anim_ids.items():
  n=bpy.data.objects.new(name,None);export_scene.collection.objects.link(n);n['sourceName']=o.name;n['cityRole']=o.get('city_role','part');clones[o]=n
@@ -113,8 +124,7 @@ for o,n in clones.items():
  n.matrix_local=(parent.matrix_world.inverted()@o.matrix_world) if parent else o.matrix_world.copy()
 groups=defaultdict(lambda:{'verts':[],'faces':[],'smooth':[]})
 source_geometry=0
-for o in original:
- if o.type not in {'MESH','CURVE','FONT'} or o.hide_render or o.name=='Studio ground':continue
+for o in geometry:
  ev=o.evaluated_get(deps)
  mesh=bpy.data.meshes.new_from_object(ev,depsgraph=deps)
  if not mesh:continue
@@ -157,6 +167,7 @@ for mat in {key[2] for key in groups if key[2]}:
  if color.is_linked:
   mat.node_tree.links.remove(color.links[0]);color.default_value=mat.diffuse_color
 # Export only new scene, with Y-up conversion performed by Blender's official exporter.
+bpy.context.window.scene=export_scene
 export_scene.frame_set(1)
 options=dict(filepath=os.path.join(OUT,'city-raw.glb'),export_format='GLB',use_active_scene=True,export_animations=False,export_cameras=False,export_lights=False,export_extras=True,export_yup=True,export_apply=False,export_texcoords=False,export_normals=True,export_materials='EXPORT')
 bpy.ops.export_scene.gltf(**options)

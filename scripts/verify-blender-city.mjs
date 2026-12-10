@@ -12,7 +12,7 @@ export async function verifyBlenderModel(check) {
   );
   check(
     "使用指定 Blender 源文件且源文件未被导出流程改写",
-    manifest.source === "blender/city-v2.blend" && manifest.duration === 600 && manifest.fps === 24 &&
+    manifest.source === "blender/city-v3.blend" && manifest.duration === 600 && manifest.fps === 24 &&
       manifest.sourceUnchanged &&
       hash(manifest.source) === manifest.sourceSha256,
   );
@@ -44,7 +44,7 @@ export async function verifyBlenderModel(check) {
       .filter(Boolean),
   );
   check(
-    "七个内容入口、高架与机场均直接绑定模型对象",
+    "六个内容入口、高架与机场均直接绑定模型对象",
     [
       "about",
       "projects",
@@ -52,10 +52,9 @@ export async function verifyBlenderModel(check) {
       "docs",
       "album",
       "contact",
-      "game",
       "airport",
       "highway",
-    ].every((id) => tags.has(id)),
+    ].every((id) => tags.has(id)) && !tags.has("game") && manifest.excludedArcadeObjects > 0,
   );
   const roles = root.listNodes().map((n) => n.getExtras().cityRole);
   check(
@@ -124,12 +123,14 @@ export async function verify3DControls(page, check, screenshot) {
   await expect(hints).toHaveAttribute("aria-pressed", "true");
   await expect(map).toHaveClass(/show-entrances/);
   await screenshot(page, "city-entrances");
+  await page.locator(".map-tools-toggle").click();
   await hints.click();
   await expect(hints).toHaveAttribute("aria-pressed", "false");
   await expect(map).not.toHaveClass(/show-entrances/);
   await hints.click();
   await expect(map).toHaveClass(/show-entrances/);
   const before = await map.getAttribute("data-camera-position");
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".map-rotate").click();
   await expect(map).not.toHaveAttribute("data-camera-position", before);
   await screenshot(page, "city-rotated");
@@ -137,19 +138,21 @@ export async function verify3DControls(page, check, screenshot) {
   await expect(map).toHaveAttribute("data-camera-position", "[126,154,170]");
   check("旋转按钮可改变真实相机，复位可恢复默认方向", true);
   const oldView = await map.getAttribute("data-camera-position");
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".map-quiet").click();
   await expect(page.locator(".quiet-exit")).toBeFocused();
   await expect(page.locator(".site-header")).not.toBeVisible();
   await expect(page.locator(".model-entrances")).not.toBeVisible();
   await screenshot(page, "city-immersive");
   await page.keyboard.press("Escape");
-  await expect(page.locator(".map-quiet")).toBeFocused();
+  await expect(page.locator(".map-tools-toggle")).toBeFocused();
   await expect(map).toHaveAttribute("data-camera-position", oldView);
   check("沉浸模式隐藏界面，Esc 恢复镜头与焦点", true);
   const time = Number(await map.getAttribute("data-animation-time"));
   await expect
     .poll(async () => Number(await map.getAttribute("data-animation-time")))
     .toBeGreaterThan(time + 0.15);
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".map-motion").click();
   await expect(map).toHaveAttribute("data-animation-paused", "true");
   const stopped = await map.getAttribute("data-animation-time");
@@ -158,6 +161,7 @@ export async function verify3DControls(page, check, screenshot) {
     "原生模型动画播放正常且暂停按钮能停止时间轴",
     stopped === (await map.getAttribute("data-animation-time")),
   );
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".map-motion").click();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(map).toHaveAttribute("data-animation-paused", "true");

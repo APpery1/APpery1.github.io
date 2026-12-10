@@ -60,14 +60,6 @@ export const landmarks: Landmark[] = [
     hintEn: "Meet APpery, the person behind this city",
   },
   {
-    id: "game",
-    anchor: [-12, 5.4, 44.4],
-    door: [-12, 0.6, 46.7],
-    focus: [-12, 2, 44.4],
-    hintZh: "街角歇一歇，再去高架上兜风",
-    hintEn: "Take a break and go for a ride",
-  },
-  {
     id: "airport",
     anchor: [44, 11, -33.5],
     door: [43.5, 0.6, -29.5],

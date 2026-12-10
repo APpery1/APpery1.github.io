@@ -1,5 +1,5 @@
 export type PlaceId =
-  "about" | "projects" | "research" | "docs" | "album" | "contact" | "game";
+  "about" | "projects" | "research" | "docs" | "album" | "contact";
 export type Route = { place: PlaceId | null; category?: string; slug?: string };
 export const places: {
   id: PlaceId;
@@ -70,16 +70,6 @@ export const places: {
     color: "#b58c8f",
     description: "如果你也有一个有意思的想法。",
     descriptionEn: "If you have an interesting idea, say hello.",
-  },
-  {
-    id: "game",
-    zh: "小游戏",
-    en: "Arcade",
-    building: "街角游戏厅",
-    buildingEn: "The corner arcade",
-    color: "#778fbb",
-    description: "休息一下，在城市高架上兜个风。",
-    descriptionEn: "Take a break. Go for a ride above the city.",
   },
 ];
 export function parseRoute(): Route {

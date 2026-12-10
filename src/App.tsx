@@ -37,7 +37,6 @@ export default function App() {
   const [sceneOrigin, setSceneOrigin] = useState({ x: 50, y: 50 });
   const [languageNotice, setLanguageNotice] = useState("");
   const [mapQuiet, setMapQuiet] = useState(false);
-  const [previewPlace, setPreviewPlace] = useState<PlaceId | null>(null);
   const [returning, setReturning] = useState(false);
   const [cityReady, setCityReady] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -127,7 +126,6 @@ export default function App() {
         return;
       }
       entryInFlight.current = true;
-      setPreviewPlace(null);
       const screen = cityRef.current?.entrance(id);
       void import("./components/ContentPanel");
       timer.current = setTimeout(() => {
@@ -253,7 +251,7 @@ export default function App() {
           className="header-actions"
           aria-label={lang === "zh" ? "站点工具" : "Site tools"}
         >
-          <button className="guide-button" onClick={() => setGuideOpen(true)}>
+          <button className="guide-button" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>
             <Icon name="map" size={16} />
             <span>{lang === "zh" ? "城市导览" : "City guide"}</span>
           </button>
@@ -276,7 +274,7 @@ export default function App() {
           >
             {lang === "zh" ? "EN" : "中"}
           </button>
-          <a
+          {inside && <a
             className="icon-button github-header"
             href="https://github.com/APpery1"
             target="_blank"
@@ -284,7 +282,7 @@ export default function App() {
             aria-label="GitHub"
           >
             <Icon name="github" size={19} />
-          </a>
+          </a>}
         </nav>
       </header>
       <div
@@ -309,7 +307,6 @@ export default function App() {
               slug={route.slug}
               onBack={returnToCity}
               onEnter={enter}
-              onPlayRace={playRace}
             />
           </Suspense>
         ) : (
@@ -338,7 +335,6 @@ export default function App() {
                   onCityReady={() => setCityReady(true)}
                   onLoadProgress={setLoadProgress}
                   onPlayRace={playRace}
-                  previewPlace={previewPlace}
                 />
               </div>
             </div>
@@ -348,8 +344,7 @@ export default function App() {
           </main>
         )}
       </div>
-      <div className="city-dock-wrap" inert={arrivalActive}>
-        {inside && (
+      {inside && <div className="city-dock-wrap">
           <button
             className="dock-home"
             onClick={returnToCity}
@@ -357,7 +352,6 @@ export default function App() {
           >
             <Icon name="map" size={18} />
           </button>
-        )}
         <nav
           className="city-dock"
           aria-label={lang === "zh" ? "探索小城" : "Explore the city"}
@@ -366,14 +360,7 @@ export default function App() {
             <button
               key={place.id}
               className={`dock-item ${route.place === place.id ? "is-active" : ""}`}
-              onClick={() => {
-                setPreviewPlace(null);
-                enter(place.id);
-              }}
-              onMouseEnter={() => setPreviewPlace(place.id)}
-              onMouseLeave={() => setPreviewPlace(null)}
-              onFocus={() => setPreviewPlace(place.id)}
-              onBlur={() => setPreviewPlace(null)}
+              onClick={() => enter(place.id)}
               title={lang === "zh" ? place.building : place.buildingEn}
               aria-current={route.place === place.id ? "page" : undefined}
               style={{ "--place-color": place.color } as CSSProperties}
@@ -385,15 +372,9 @@ export default function App() {
           ))}
         </nav>
         <span className="dock-caption">
-          {inside
-            ? lang === "zh"
-              ? `你在${activePlace?.building}`
-              : `You are at ${activePlace?.buildingEn}`
-            : lang === "zh"
-              ? "中央街区 · 点击建筑进入"
-              : "Central district · Choose a building"}
+          {lang === "zh" ? `你在${activePlace?.building}` : `You are at ${activePlace?.buildingEn}`}
         </span>
-      </div>
+      </div>}
       <footer className="site-footer" inert={arrivalActive}>
         <span>© 2026 APpery</span>
         <span className="footer-center">
@@ -459,6 +440,7 @@ export default function App() {
       )}
       <dialog
         ref={guideRef}
+        aria-labelledby="city-guide-title"
         className="guide-dialog"
         onClose={() => setGuideOpen(false)}
         onClick={(event) => {
@@ -475,11 +457,11 @@ export default function App() {
         <p className="eyebrow">
           {lang === "zh" ? "欢迎来到 APpery 城市" : "Welcome to APpery city"}
         </p>
-        <h2>{lang === "zh" ? "今天，想去哪里？" : "Where shall we go?"}</h2>
+        <h2 id="city-guide-title">{lang === "zh" ? "今天，想去哪里？" : "Where shall we go?"}</h2>
         <p>
           {lang === "zh"
-            ? "河流两岸藏着七个入口。悬停或点击建筑探索内容，按 H 显示入口。高架直达竞速游戏，机场切换中英文。"
-            : "Seven entrances across the river. Hover or tap a building, or press H to reveal the entrances. The highway opens Pelican Racing; the airport switches language."}
+            ? "河流两岸有六座可进入的建筑。悬停或点击建筑探索内容，按 H 显示入口。高架直达竞速游戏，机场切换中英文。"
+            : "Six buildings to visit along the river. Hover or tap a building, or press H to reveal the entrances. The highway opens Pelican Racing; the airport switches language."}
         </p>
         <div className="guide-places">
           {places.map((place) => (

@@ -1,23 +1,23 @@
 {
-  "source": "blender/city-v2.blend",
+  "source": "blender/city-v3.blend",
   "motionDuration": 32,
-  "sourceSha256": "c50570f28c7a5976b68e506ff4b265e200fc9698684a1d4b5a03bebe63cc5194",
-  "sourceObjects": 6528,
+  "sourceSha256": "2513c2c6be31ac8ab7eddec1f23d25b27d4dbcacdd79a9eb607ce516583a964c",
+  "sourceObjects": 6474,
   "fps": 24,
   "duration": 600,
   "camera": {
     "position": [
-      126,
-      154,
-      170
+      10.8,
+      12.5,
+      59.799999
     ],
     "rotation": [
-      0.8450465798377991,
-      0.4331180155277252,
-      0.14300942420959473,
-      0.2790223956108093
+      0.7607342600822449,
+      0.6150980591773987,
+      0.13028496503829956,
+      0.16113241016864777
     ],
-    "orthoScale": 198
+    "orthoScale": 6
   },
   "landmarks": {
     "about": {
@@ -25,15 +25,15 @@
         "min": [
           21,
           0.125,
-          20.700001
+          20.752998
         ],
         "max": [
           47,
-          13.8,
+          12.252235,
           36.200001
         ]
       },
-      "objects": 139
+      "objects": 59
     },
     "projects": {
       "bounds": {
@@ -73,72 +73,57 @@
           -45.500004
         ],
         "max": [
-          44.420502,
-          15.7,
-          33.625999
+          44.6334,
+          12.501699,
+          35.288998
         ]
       },
-      "objects": 168
+      "objects": 152
     },
     "album": {
       "bounds": {
         "min": [
           -45,
-          -0.829,
-          -0.09
+          0.14,
+          20.800001
         ],
         "max": [
-          0.604999,
-          10.385,
+          -25,
+          7.915,
           35.600002
         ]
       },
-      "objects": 16
+      "objects": 9
     },
     "contact": {
       "bounds": {
         "min": [
-          -13.5,
-          -1,
-          -1
+          -17.43,
+          0.11,
+          -40.650002
         ],
         "max": [
           8.5,
-          12.8,
-          36.355
+          12.507,
+          36.220448
         ]
       },
-      "objects": 103
-    },
-    "game": {
-      "bounds": {
-        "min": [
-          -14.496,
-          0.17,
-          41.936672
-        ],
-        "max": [
-          -9.504,
-          4.67752,
-          46.882591
-        ]
-      },
-      "objects": 69
+      "objects": 97
     },
     "airport": {
       "bounds": {
         "min": [
-          -1.445,
-          -0.5,
+          21.999998,
+          0.15,
           -53.599998
         ],
         "max": [
           62.700001,
           13.51,
-          1
+          -26.449999
         ]
       },
-      "objects": 69
+      "objects": 34
     },
     "highway": {
       "bounds": {
@@ -156,15 +141,15 @@
       "objects": 178
     }
   },
-  "gameHouse": "HOUSE 27 | move entire building",
-  "geometryObjects": 6111,
-  "webBatches": 771,
+  "excludedArcadeObjects": 72,
+  "geometryObjects": 5227,
+  "webBatches": 1212,
   "animatedNodes": 206,
   "sourceUnchanged": true,
-  "modelBytes": 13901628,
-  "modelSha256": "41241702e5c5e07be1b1a4906250079b831beb9af2004c1539d95482eaf737a4",
+  "modelBytes": 26793352,
+  "modelSha256": "661715d3332d420a2b462399cc409decaffe8cb56638a8d989b71322dd21b6c1",
   "animationClips": 1,
   "animationChannels": 246,
-  "materials": 92,
-  "meshes": 771
+  "materials": 205,
+  "meshes": 1212
 }

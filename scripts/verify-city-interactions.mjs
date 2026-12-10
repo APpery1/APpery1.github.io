@@ -132,6 +132,7 @@ try {
   await page.mouse.wheel(0, -200);
   await expect.poll(() => zoomValue(page)).toBeGreaterThan(1.2);
   expect(await display(page).textContent()).not.toBe("120%");
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".map-overview").click();
   await expect(map).toHaveAttribute("data-view-mode", "overview");
   expect(await display(page).textContent()).not.toBe("100%");
@@ -172,6 +173,7 @@ try {
   await expect(display(phone)).toHaveText("120%");
   await phone.locator(".zoom-controls button").last().tap();
   await expect(display(phone)).toHaveText("100%");
+  if (!(await phone.locator(".city-tool-drawer").isVisible())) await phone.locator(".map-tools-toggle").click();
   await phone.locator(".map-hints").tap();
   const cdp = await mobile.newCDPSession(phone);
   const send = (type, touchPoints) =>
@@ -238,6 +240,7 @@ try {
   await expect(phone).toHaveURL(`${origin}/#city`);
   await send("touchStart", [{ id: 1, x: 140, y: 350 }]);
   await send("touchCancel", []);
+  if (!(await phone.locator(".city-tool-drawer").isVisible())) await phone.locator(".map-tools-toggle").click();
   await phone.locator(".map-hints").tap();
   await phone.screenshot({ path: "evidence/interactions-mobile.png" });
   await phone.locator('[data-place="docs"]').tap();
@@ -284,8 +287,10 @@ try {
   await expect(
     fallback.getByRole("button", { name: "重新加载" }),
   ).toBeVisible();
-  await expect(fallback.locator(".city-dock")).not.toHaveAttribute("inert");
-  await fallback.locator('.dock-item[title="文档图书馆"]').click();
+  await expect(fallback.locator(".city-dock")).toHaveCount(0);
+  await fallback.locator(".guide-button").click();
+  await expect(fallback.locator(".guide-places button")).toHaveCount(6);
+  await fallback.locator(".guide-places button").filter({hasText:"文档图书馆"}).click();
   await expect(fallback).toHaveURL(`${origin}/#docs`, { timeout: 10000 });
   check("模型加载失败时自动展示重试和可用导航，不停留在加载画面");
   await failed.close();

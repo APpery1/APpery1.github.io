@@ -227,11 +227,12 @@ try {
   await page.locator('[data-arrival="done"]').waitFor({ timeout: 15000 });
   await page.locator('.model-city[data-model-loaded="true"]').waitFor();
   check("首次进入使用 load 中的小车加载画面", true);
-  await expect(page.locator(".city-building")).toHaveCount(7);
-  check("首页呈现 7 栋可进入建筑", true);
+  await expect(page.locator(".city-building")).toHaveCount(6);
+  check("首页呈现 6 栋可进入建筑", true);
   await screenshot(page, "home-desktop");
   await audit(page, "桌面首页");
   await verify3DControls(page, check, screenshot);
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".map-overview").click();
   await expect(page.locator(".model-city")).toHaveAttribute(
     "data-view-mode",
@@ -449,7 +450,7 @@ try {
 
   await page.locator(".guide-button").click();
   await expect(page.locator(".guide-dialog")).toBeVisible();
-  await expect(page.locator(".guide-places button")).toHaveCount(7);
+  await expect(page.locator(".guide-places button")).toHaveCount(6);
   await page.keyboard.press("Escape");
   await expect(page.locator(".guide-dialog")).not.toBeVisible();
   check("城市导览可打开、键盘关闭", true);
@@ -461,7 +462,6 @@ try {
     docs: "文档图书馆",
     album: "摄影馆",
     contact: "如果你也有",
-    game: "街角游戏厅",
   };
   for (const [id, name] of Object.entries(names)) {
     await page.locator('.model-city[data-model-loaded="true"]').waitFor();
@@ -475,7 +475,7 @@ try {
     await expect(page.locator(".app")).not.toHaveClass(/is-returning/);
     await page.locator(".city-building").first().waitFor();
   }
-  check("全部 7 个建筑入口可用，返回城市有反向过渡", true);
+  check("全部 6 个建筑入口可用，返回城市有反向过渡", true);
   await page.locator('.model-city[data-model-loaded="true"]').waitFor();
   await clickModel(page, "projects");
   await expect(page.locator(".entry-transition")).toBeVisible();
@@ -609,6 +609,7 @@ try {
   check("剪贴板不可用时提供手动复制提示", true);
 
   await go("city");
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".airport-locate").click();
   await expect(page.locator(".city-viewport")).toHaveAttribute(
     "data-camera-zoom",
@@ -636,6 +637,7 @@ try {
   );
   check("英文简介与元信息不包含真实姓名", true);
   await go("city");
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".airport-locate").click();
   await clickModel(page, "airport");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -667,6 +669,7 @@ try {
   await go("city");
   await screenshot(page, "home-mobile");
   await audit(page, "手机首页");
+  if (!(await page.locator(".city-tool-drawer").isVisible())) await page.locator(".map-tools-toggle").click();
   await page.locator(".map-overview").click();
   await screenshot(page, "city-overview-mobile");
   await expect(page.locator(".model-city")).toHaveAttribute(
@@ -686,8 +689,9 @@ try {
   await screenshot(page, "album-mobile");
   await go(`docs/fastapi/${encodeURIComponent("001_认识FastAPI与最小应用")}`);
   await screenshot(page, "document-mobile");
-  await go("game");
-  await page.getByRole("link", { name: "进入游戏" }).click();
+  await go("game"); // Retired arcade URLs now show the city.
+  await expect(page.locator('[data-place="game"]')).toHaveCount(0);
+  await page.locator('[data-place="highway"]').click();
   const raceFrame = page.frameLocator(".race-frame");
   await expect(raceFrame.locator("#mobile-speed")).toBeVisible();
   await raceFrame.locator("#race-scene").focus();
