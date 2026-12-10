@@ -1,18 +1,7 @@
 {
-  "generatedAt": "2026-12-09T06:02:25.538Z",
+  "generatedAt": "2026-12-10T09:54:53.179Z",
   "owner": "APpery1",
   "repos": [
-    {
-      "name": "APpery1",
-      "url": "https://github.com/APpery1/APpery1",
-      "description": "",
-      "descZh": "",
-      "descEn": "",
-      "language": null,
-      "pushedAt": "2026-12-08T14:49:35Z",
-      "stars": 1,
-      "fork": false
-    },
     {
       "name": "APpery1.github.io",
       "url": "https://github.com/APpery1/APpery1.github.io",
@@ -20,7 +9,18 @@
       "descZh": "",
       "descEn": "",
       "language": "HTML",
-      "pushedAt": "2026-12-08T07:14:53Z",
+      "pushedAt": "2026-12-10T08:40:29Z",
+      "stars": 1,
+      "fork": false
+    },
+    {
+      "name": "APpery1",
+      "url": "https://github.com/APpery1/APpery1",
+      "description": "",
+      "descZh": "",
+      "descEn": "",
+      "language": null,
+      "pushedAt": "2026-12-09T17:14:43Z",
       "stars": 1,
       "fork": false
     },
