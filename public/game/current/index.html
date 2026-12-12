@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#fff7ef">
+    <link rel="icon" href="data:,">
+    <title>高架环游 · 全天候观测台</title>
+    <script type="module" crossorigin src="./assets/index-aVGCxto3.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/engine-CFDABIR_.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DwEHwrLY.css">
+    <style>
+    </style>
+  </head>
+  <body>
+    <canvas id="observatory" aria-label="四车道高架巡航"></canvas>
+    <div id="impactFlash" aria-hidden="true"></div>
+    <div id="eventBar" role="status" hidden></div>
+
+    <header class="identity">
+      <div class="station"><i></i> HIGHWAY ATLAS <span>/</span> NO. 01</div>
+      <h1>高架环游<span>全天候观测台</span></h1>
+      <div class="telemetry"><b id="fps">··</b> FPS <span>／</span> <b id="simStatus">巡航</b></div>
+      <div class="instruments" id="instruments">
+        <label class="speed">
+          <output id="speedValue" for="speed">090</output>
+          <span>KM/H</span>
+          <b id="gearBadge" class="gear-badge" aria-label="当前挡位">G3</b>
+          <input id="speed" type="range" min="0" max="220" value="90" aria-label="巡航车速" title="巡航车速 [W / S]">
+        </label>
+        <div id="lanes" role="img" aria-label="第 2 车道，共 4 条">
+          <i></i><i class="current"></i><i></i><i></i>
+        </div>
+        <div class="route"><span id="section">观景高架</span><span><b id="distance">0.00</b> KM</span></div>
+        <div class="score">擦肩 <b id="nearMiss">0</b><span>连击</span><b id="combo">×0</b></div>
+        <div class="race-stats" id="raceStats" hidden>
+          <span>SCORE <b id="score">0</b></span>
+          <span class="record">BEST <b id="bestScore">0</b></span>
+        </div>
+        <div class="od-meter">OD <b id="overdrive">×0/13 · 220</b></div>
+      </div>
+    </header>
+
+    <nav class="mobile-bar" aria-label="快捷控制">
+      <button id="drawerToggle" type="button" class="m-btn" aria-expanded="false" aria-controls="weatherBoard" aria-label="展开天气与音频抽屉" title="天气与音频">
+        <i class="m-dot" aria-hidden="true"></i>
+        <span>气象</span>
+      </button>
+      <button id="mobileMode" type="button" class="m-btn" aria-pressed="false" aria-label="切换休闲或挑战模式" title="切换模式">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15V4l11 3.5-11 3.5"/></svg>
+        <span id="mobileModeLabel">休闲</span>
+      </button>
+      <button id="mobileMute" type="button" class="m-btn" aria-pressed="true" aria-label="切换音效开关" title="音效开关">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3.5L11 4.5v11L6.5 12H3zM14 7.5a4 4 0 0 1 0 5"/><line class="m-slash" x1="3" y1="3" x2="17" y2="17"/></svg>
+        <span id="mobileMuteLabel">音效</span>
+      </button>
+      <button id="mobileRestart" type="button" class="m-btn" aria-label="重新出发" title="重新出发">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 9.5A5.5 5.5 0 1 1 13.8 5.5M14 3v3h-3"/></svg>
+        <span>重开</span>
+      </button>
+      <button id="mobileView" type="button" class="m-btn" aria-label="切换视角" title="切换视角">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s3-4.5 7.5-4.5S17.5 10 17.5 10s-3 4.5-7.5 4.5S2.5 10 2.5 10z"/><circle cx="10" cy="10" r="2.2"/></svg>
+        <span>视角</span>
+      </button>
+      <button id="mobileMenu" type="button" class="m-btn" aria-haspopup="dialog" aria-controls="pauseModal" title="暂停菜单">
+        <i class="pause-icon" aria-hidden="true"></i><span>菜单</span>
+      </button>
+    </nav>
+
+    <aside id="weatherBoard" class="weather-board" aria-label="天气与画面控制">
+      <div class="board-title">
+        <span>气象台</span>
+        <small>ATMOSPHERE</small>
+        <b id="weatherIndex">04 / 06</b>
+        <button id="menu" type="button" aria-haspopup="dialog" aria-controls="pauseModal" title="暂停菜单 [Esc]"><i class="pause-icon" aria-hidden="true"></i>菜单</button>
+        <button id="drawerClose" type="button" class="drawer-close" aria-label="收起气象抽屉">×</button>
+      </div>
+      <div id="presets" class="presets" role="group" aria-label="天气预设"></div>
+      <div class="weather-readout"><span id="weatherDetail"></span><b id="progressValue"></b></div>
+      <div class="track"><i id="progress"></i></div>
+      <div class="tools">
+        <button id="view" type="button" title="切换机位 [V]">视角 <kbd>V</kbd></button>
+        <button id="bolt" type="button" title="触发闪电 [L]">闪电 <kbd>L</kbd></button>
+        <button id="fullscreen" type="button" title="切换全屏 [F]" aria-pressed="false">全屏 <kbd>F</kbd></button>
+      </div>
+      <div class="tools audio-tools">
+        <button id="mute" type="button" title="开关音效 [N]" aria-pressed="true">音效 <kbd>N</kbd></button>
+        <button id="radio" type="button" title="开关都市巡航电台 [B]" aria-pressed="false">电台 <kbd>B</kbd></button>
+      </div>
+      <div class="tools run-tools">
+        <button id="mode" type="button" title="切换驾驶模式 [M]" aria-label="挑战模式" aria-pressed="false">
+          <span>休闲</span><span>挑战</span><kbd>M</kbd>
+        </button>
+        <button id="restart" type="button" title="重新出发 [R]">重开 <kbd>R</kbd></button>
+      </div>
+    </aside>
+
+    <div id="touchControls" class="touch-controls" aria-label="移动端触控驾驶">
+      <div class="steer-pad">
+        <button id="touchLeft" type="button" class="touch-btn steer-btn" aria-label="向左切道">
+          <b>◀</b><span>左切</span>
+        </button>
+        <button id="touchRight" type="button" class="touch-btn steer-btn" aria-label="向右切道">
+          <b>▶</b><span>右切</span>
+        </button>
+      </div>
+      <div class="pedal-pad">
+        <button id="touchBrake" type="button" class="touch-btn brake-btn" aria-label="刹车">
+          <b>▼</b><span>刹车</span>
+        </button>
+        <button id="touchThrottle" type="button" class="touch-btn throttle-btn" aria-label="油门加速">
+          <b>▲</b><span>油门</span>
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <div class="caption"><i></i><span>主角 <b>01</b></span><strong>鹈鹕骑手 · 翡翠鬼火</strong></div>
+      <div class="controls">
+        <kbd>A/D</kbd> 切道 · <kbd>W/S</kbd> 调速 · <kbd>N</kbd> 音效 · <kbd>B</kbd> 电台 · <kbd>M</kbd> 模式 · <kbd>V</kbd> 视角 · <kbd>1-6</kbd> 天气 · <kbd>Space</kbd> 暂停 · <kbd>F</kbd> 全屏
+      </div>
+      <div class="shot"><span id="cameraLabel"></span><b id="shotNumber">01</b> / 04</div>
+    </footer>
+
+    <dialog id="pauseModal" class="atlas-panel" aria-labelledby="pauseTitle">
+      <div class="atlas-heading">
+        <div><small>HIGHWAY ATLAS</small><h2 id="pauseTitle">暂停 · 系统设置</h2></div>
+        <button id="resume" class="atlas-resume" type="button" autofocus>继续游戏 <kbd>ESC</kbd></button>
+      </div>
+      <fieldset class="atlas-modes">
+        <legend>驾驶模式</legend>
+        <button type="button" data-mode="casual">休闲<small>无限速过载 · 不计分</small></button>
+        <button type="button" data-mode="challenge">挑战<small>高密车流 · 计分冲榜</small></button>
+      </fieldset>
+      <fieldset class="atlas-cameras">
+        <legend>驾驶视角</legend>
+        <button type="button" data-camera="0">追尾纵深</button>
+        <button type="button" data-camera="1">电影侧后方</button>
+        <button type="button" data-camera="2">低机位狂飙</button>
+        <button type="button" data-camera="3">第一人称</button>
+      </fieldset>
+      <fieldset class="atlas-weather" id="pauseWeather"><legend>实时天气</legend></fieldset>
+      <fieldset class="atlas-switches">
+        <legend>声音与显示</legend>
+        <button id="pauseMute" type="button">全局音效</button>
+        <button id="pauseRadio" type="button">都市电台</button>
+        <button id="pauseFullscreen" type="button">全屏显示</button>
+      </fieldset>
+      <div class="atlas-actions">
+        <button id="pauseRestart" type="button">重新出发</button>
+        <a href="./classic-2d.html">切换到 2D</a>
+      </div>
+    </dialog>
+
+    <div id="rotatePrompt" class="rotate-prompt" role="dialog" aria-modal="true" aria-labelledby="rotatePromptTitle">
+      <div class="rotate-card">
+        <div class="rotate-visual" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="56" height="56">
+            <path class="rotate-arc" d="M43 10A25 25 0 0 1 56 25" />
+            <path class="rotate-arrow" d="M52.4 22.6 56.4 25.8 58 21" />
+            <g class="rotate-phone">
+              <rect x="21" y="13" width="22" height="38" rx="4.5" />
+              <rect class="rotate-screen" x="24" y="20.5" width="16" height="22.5" rx="1.5" />
+              <line x1="29" y1="17" x2="35" y2="17" />
+              <circle cx="32" cy="46.8" r="1.4" />
+            </g>
+          </svg>
+        </div>
+        <small class="rotate-eyebrow">HIGHWAY ATLAS</small>
+        <h2 id="rotatePromptTitle">请横屏游玩</h2>
+        <p>横屏视野更宽广，双指操控更顺手</p>
+        <button id="rotateEnterLandscape" class="rotate-primary" type="button">一键全屏横屏</button>
+        <button id="rotateDismiss" class="rotate-secondary" type="button">仍以竖屏继续</button>
+      </div>
+    </div>
+
+    <div id="fault" role="alert" hidden></div>
+
+
+  </body>
+</html>
