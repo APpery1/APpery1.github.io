@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T11:25:12.292Z",
+  "generatedAt": "2026-12-12T12:12:40.763Z",
   "owner": "APpery1",
   "repos": [
     {
@@ -9,8 +9,19 @@
       "descZh": "",
       "descEn": "",
       "language": "HTML",
-      "pushedAt": "2026-12-12T10:40:54Z",
+      "pushedAt": "2026-12-12T12:12:20Z",
       "stars": 1,
+      "fork": false
+    },
+    {
+      "name": "highway-weather-atlas",
+      "url": "https://github.com/APpery1/highway-weather-atlas",
+      "description": "高架环游：鹈鹕鬼火 3D (Highway Weather Atlas) — 零外部素材依赖 WebGL2 全天候城市高架竞速游戏",
+      "descZh": "",
+      "descEn": "",
+      "language": "HTML",
+      "pushedAt": "2026-12-12T11:38:01Z",
+      "stars": 0,
       "fork": false
     },
     {
