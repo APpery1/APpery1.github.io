@@ -1,0 +1,409 @@
+{
+  "passed": true,
+  "house_count": 42,
+  "map_bounds": [
+    -72,
+    -59,
+    72,
+    59
+  ],
+  "minimum_house_edge_margin": 1.0,
+  "minimum_house_spacing": 0.3,
+  "minimum_house_road_clearance": 0.25,
+  "counts": {
+    "outside_map": 0,
+    "house_overlaps": 0,
+    "house_road_overlap": 0,
+    "house_landmark_overlap": 0,
+    "landmark_road_overlap": 0,
+    "building_mesh_intersections": 0
+  },
+  "issues": {
+    "outside_map": [],
+    "house_overlaps": [],
+    "house_road_overlap": [],
+    "house_landmark_overlap": [],
+    "landmark_road_overlap": [],
+    "building_mesh_intersections": []
+  },
+  "house_footprints": [
+    {
+      "name": "HOUSE 01 | move entire building",
+      "xy_bounds": [
+        -54.4772,
+        19.188,
+        -47.5521,
+        24.812
+      ]
+    },
+    {
+      "name": "HOUSE 02 | move entire building",
+      "xy_bounds": [
+        -44.464,
+        19.0748,
+        -38.536,
+        24.9252
+      ]
+    },
+    {
+      "name": "HOUSE 03 | move entire building",
+      "xy_bounds": [
+        -34.964,
+        19.188,
+        -29.036,
+        24.812
+      ]
+    },
+    {
+      "name": "HOUSE 04 | move entire building",
+      "xy_bounds": [
+        38.0243,
+        20.288,
+        44.9494,
+        25.912
+      ]
+    },
+    {
+      "name": "HOUSE 05 | move entire building",
+      "xy_bounds": [
+        46.736,
+        20.288,
+        52.664,
+        25.912
+      ]
+    },
+    {
+      "name": "HOUSE 06 | move entire building",
+      "xy_bounds": [
+        54.736,
+        20.288,
+        60.664,
+        25.912
+      ]
+    },
+    {
+      "name": "HOUSE 07 | move entire building",
+      "xy_bounds": [
+        -54.9269,
+        48.9367,
+        -49.1047,
+        53.8633
+      ]
+    },
+    {
+      "name": "HOUSE 08 | move entire building",
+      "xy_bounds": [
+        -43.996,
+        49.032,
+        -39.004,
+        53.768
+      ]
+    },
+    {
+      "name": "HOUSE 09 | move entire building",
+      "xy_bounds": [
+        -33.496,
+        49.032,
+        -28.504,
+        53.768
+      ]
+    },
+    {
+      "name": "HOUSE 10 | move entire building",
+      "xy_bounds": [
+        -16.9269,
+        49.032,
+        -11.1047,
+        53.768
+      ]
+    },
+    {
+      "name": "HOUSE 11 | move entire building",
+      "xy_bounds": [
+        -5.496,
+        49.032,
+        -0.504,
+        53.768
+      ]
+    },
+    {
+      "name": "HOUSE 12 | move entire building",
+      "xy_bounds": [
+        6.504,
+        48.9367,
+        11.496,
+        53.8633
+      ]
+    },
+    {
+      "name": "HOUSE 13 | move entire building",
+      "xy_bounds": [
+        -69.3843,
+        -27.738,
+        -62.643,
+        -22.262
+      ]
+    },
+    {
+      "name": "HOUSE 14 | move entire building",
+      "xy_bounds": [
+        -61.186,
+        -27.738,
+        -55.414,
+        -22.262
+      ]
+    },
+    {
+      "name": "HOUSE 15 | move entire building",
+      "xy_bounds": [
+        -68.886,
+        -35.738,
+        -63.114,
+        -30.262
+      ]
+    },
+    {
+      "name": "HOUSE 16 | move entire building",
+      "xy_bounds": [
+        -61.7362,
+        -35.738,
+        -54.9949,
+        -30.262
+      ]
+    },
+    {
+      "name": "HOUSE 17 | move entire building",
+      "xy_bounds": [
+        53.536,
+        -27.9252,
+        59.464,
+        -22.0748
+      ]
+    },
+    {
+      "name": "HOUSE 18 | move entire building",
+      "xy_bounds": [
+        62.536,
+        -27.812,
+        68.464,
+        -22.188
+      ]
+    },
+    {
+      "name": "HOUSE 19 | move entire building",
+      "xy_bounds": [
+        53.0243,
+        -35.812,
+        59.9494,
+        -30.188
+      ]
+    },
+    {
+      "name": "HOUSE 20 | move entire building",
+      "xy_bounds": [
+        62.536,
+        -35.812,
+        68.464,
+        -30.188
+      ]
+    },
+    {
+      "name": "HOUSE 21 | move entire building",
+      "xy_bounds": [
+        10.46,
+        -27.22,
+        15.14,
+        -22.78
+      ]
+    },
+    {
+      "name": "HOUSE 22 | move entire building",
+      "xy_bounds": [
+        10.46,
+        -35.3094,
+        15.14,
+        -30.6906
+      ]
+    },
+    {
+      "name": "HOUSE 23 | move entire building",
+      "xy_bounds": [
+        -68.696,
+        -46.768,
+        -63.704,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 24 | move entire building",
+      "xy_bounds": [
+        -60.696,
+        -46.768,
+        -55.704,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 25 | move entire building",
+      "xy_bounds": [
+        -69.1269,
+        -52.118,
+        -63.3047,
+        -47.382
+      ]
+    },
+    {
+      "name": "HOUSE 26 | move entire building",
+      "xy_bounds": [
+        -60.696,
+        -52.118,
+        -55.704,
+        -47.382
+      ]
+    },
+    {
+      "name": "HOUSE 27 | move entire building",
+      "xy_bounds": [
+        -14.496,
+        -46.8633,
+        -9.504,
+        -41.9367
+      ]
+    },
+    {
+      "name": "HOUSE 28 | move entire building",
+      "xy_bounds": [
+        -4.9269,
+        -46.768,
+        0.8953,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 29 | move entire building",
+      "xy_bounds": [
+        5.504,
+        -46.768,
+        10.496,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 30 | move entire building",
+      "xy_bounds": [
+        -14.496,
+        -52.118,
+        -9.504,
+        -47.382
+      ]
+    },
+    {
+      "name": "HOUSE 31 | move entire building",
+      "xy_bounds": [
+        -4.9269,
+        -52.118,
+        0.8953,
+        -47.382
+      ]
+    },
+    {
+      "name": "HOUSE 32 | move entire building",
+      "xy_bounds": [
+        5.504,
+        -52.2133,
+        10.496,
+        -47.2867
+      ]
+    },
+    {
+      "name": "HOUSE 33 | move entire building",
+      "xy_bounds": [
+        21.504,
+        -46.768,
+        26.496,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 34 | move entire building",
+      "xy_bounds": [
+        30.5731,
+        -46.768,
+        36.3953,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 35 | move entire building",
+      "xy_bounds": [
+        40.504,
+        -46.768,
+        45.496,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 36 | move entire building",
+      "xy_bounds": [
+        21.504,
+        -52.118,
+        26.496,
+        -47.382
+      ]
+    },
+    {
+      "name": "HOUSE 37 | move entire building",
+      "xy_bounds": [
+        30.5285,
+        -52.2133,
+        36.3507,
+        -47.2867
+      ]
+    },
+    {
+      "name": "HOUSE 38 | move entire building",
+      "xy_bounds": [
+        40.504,
+        -52.118,
+        45.496,
+        -47.382
+      ]
+    },
+    {
+      "name": "HOUSE 39 | move entire building",
+      "xy_bounds": [
+        54.004,
+        -46.768,
+        58.996,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 40 | move entire building",
+      "xy_bounds": [
+        63.0731,
+        -46.768,
+        68.8953,
+        -42.032
+      ]
+    },
+    {
+      "name": "HOUSE 41 | move entire building",
+      "xy_bounds": [
+        54.004,
+        -52.118,
+        58.996,
+        -47.382
+      ]
+    },
+    {
+      "name": "HOUSE 42 | move entire building",
+      "xy_bounds": [
+        63.504,
+        -52.2133,
+        68.496,
+        -47.2867
+      ]
+    }
+  ]
+}
