@@ -124,10 +124,20 @@ try {
     ),
   );
   check(
-    "竞速游戏完整保留",
+    "原 SVG 竞速文件完整保留",
     !fs.existsSync(path.join(original, "game/game.html")) ||
       hash("public/game/game.html") ===
         hash(path.join(original, "game/game.html")),
+  );
+  check(
+    "最新版 3D 竞速资源完整保留",
+    [
+      "index.html",
+      "classic-2d.html",
+      "assets/index-aVGCxto3.js",
+      "assets/engine-CFDABIR_.js",
+      "assets/index-DwEHwrLY.css",
+    ].every((file) => fs.existsSync(`public/game/current/${file}`)),
   );
 
   const publicMetadata = JSON.parse(
@@ -341,12 +351,13 @@ try {
   );
   check("滚轮、缩放按钮、键盘平移缩放与复位可用", true);
   await clickModel(page, "highway");
-  await expect(page.locator(".race-veil")).toBeVisible();
-  const race = page.frameLocator(".race-frame");
-  await expect(race.locator("#mobile-speed")).toBeVisible();
+  const latestRace = page.frameLocator(".latest-frame");
+  await expect(latestRace.locator("#observatory")).toBeVisible();
+  await expect(latestRace.locator("#rotatePrompt")).toBeVisible();
+  await expect(page.locator(".return-city")).toBeVisible();
   check(
-    "点击上高架经过渡进入原版竞速游戏",
-    page.url().includes("/game/play.html"),
+    "点击上高架进入最新版 3D 竞速与横屏引导",
+    page.url().includes("/game/play-latest.html"),
   );
   await go("city");
   const touchContext = await browser.newContext({
@@ -692,23 +703,25 @@ try {
   await go("game"); // Retired arcade URLs now show the city.
   await expect(page.locator('[data-place="game"]')).toHaveCount(0);
   await page.locator('[data-place="highway"]').click();
-  const raceFrame = page.frameLocator(".race-frame");
-  await expect(raceFrame.locator("#mobile-speed")).toBeVisible();
-  await raceFrame.locator("#race-scene").focus();
+  const raceFrame = page.frameLocator(".latest-frame");
+  await expect(raceFrame.locator("#observatory")).toBeVisible();
+  await page.keyboard.press("1");
+  await expect(raceFrame.locator("#weatherIndex")).toHaveText("01 / 06");
+  await page.locator(".latest-frame").evaluate((frame) => frame.focus());
   await page.keyboard.down("w");
   await page.waitForFunction(
     () =>
       Number(
         document
-          .querySelector(".race-frame")
-          ?.contentDocument?.querySelector("#mobile-speed")?.textContent,
-      ) > 60,
+          .querySelector(".latest-frame")
+          ?.contentDocument?.querySelector("#speedValue")?.textContent,
+      ) > 90,
   );
   await page.keyboard.up("w");
-  await raceFrame.locator(".site-back").click();
-  await expect(page.locator(".race-veil")).toBeVisible();
-  await expect(page.locator(".inside h1").first()).toContainText("项目大厦");
-  check("原竞速游戏可运行、可驾驶并可返回新站", true);
+  await page.locator(".return-city").click();
+  await expect(page.locator(".race-veil.is-exit")).toBeVisible();
+  await expect(page).toHaveURL("**/#city");
+  check("最新版 3D 竞速可变天气、驾驶并返回城市", true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await go("city");
   await expect(page.locator(".model-city")).toHaveAttribute(

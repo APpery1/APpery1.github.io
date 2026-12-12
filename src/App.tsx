@@ -151,7 +151,7 @@ export default function App() {
   );
   const playRace = useCallback(() => {
     if (entryInFlight.current) return;
-    const destination = `${import.meta.env.BASE_URL}game/play.html`;
+    const destination = `${import.meta.env.BASE_URL}game/play-latest.html`;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       window.location.href = destination;
       return;
