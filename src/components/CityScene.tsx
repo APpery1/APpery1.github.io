@@ -24,7 +24,6 @@ type Props = {
   onQuietChange: (quiet: boolean) => void;
   onCityReady: () => void;
   onLoadProgress: (value: number) => void;
-  previewPlace?: PlaceId | null;
 };
 export type CitySceneHandle = {
   entrance: (id: PlaceId) => ScreenPoint | undefined;
@@ -36,7 +35,8 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
       runtime = useRef<CityRuntime | undefined>(undefined),
       callbacks = useRef(props),
       markers = useRef(new Map<CityDestination, HTMLButtonElement>()),
-      quietButton = useRef<HTMLButtonElement>(null),
+      toolsButton = useRef<HTMLButtonElement>(null),
+      controls = useRef<HTMLDivElement>(null),
       exitButton = useRef<HTMLButtonElement>(null);
     callbacks.current = props;
     const [ready, setReady] = useState(false),
@@ -44,13 +44,33 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
       [retry, setRetry] = useState(0),
       [hover, setHover] = useState<CityDestination | null>(null),
       [hints, setHints] = useState(true),
+      [toolsOpen, setToolsOpen] = useState(false),
       [quiet, setQuiet] = useState(false),
       [paused, setPaused] = useState(false),
       [zoom, setZoom] = useState(1);
     const beforeQuiet = useRef<ReturnType<CityRuntime["snapshot"]> | undefined>(
       undefined,
     );
-    const active = hover || props.previewPlace || null;
+    const active = hover;
+    useEffect(() => {
+      if (!toolsOpen) return;
+      const outside = (e: PointerEvent | FocusEvent) => {
+        if (!controls.current?.contains(e.target as Node)) setToolsOpen(false);
+      };
+      const escape = (e: KeyboardEvent) => {
+        if (e.key !== "Escape") return;
+        setToolsOpen(false);
+        toolsButton.current?.focus();
+      };
+      document.addEventListener("pointerdown", outside);
+      document.addEventListener("focusin", outside);
+      document.addEventListener("keydown", escape);
+      return () => {
+        document.removeEventListener("pointerdown", outside);
+        document.removeEventListener("focusin", outside);
+        document.removeEventListener("keydown", escape);
+      };
+    }, [toolsOpen]);
     useImperativeHandle(
       ref,
       () => ({ entrance: (id) => runtime.current?.entrance(id) }),
@@ -135,10 +155,11 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
     const endQuiet = () => {
       setQuiet(false);
       if (beforeQuiet.current) runtime.current?.restore(beforeQuiet.current);
-      requestAnimationFrame(() => quietButton.current?.focus());
+      requestAnimationFrame(() => toolsButton.current?.focus());
     };
     const startQuiet = () => {
       beforeQuiet.current = runtime.current?.snapshot();
+      setToolsOpen(false);
       setQuiet(true);
       setHover(null);
       runtime.current?.overview();
@@ -227,8 +248,8 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
             <p>
               {failure
                 ? lang === "zh"
-                  ? "你仍可以使用下方导航浏览全部内容。"
-                  : "All content remains available in the navigation below."
+                  ? "你仍可以从右上角的城市导览进入全部内容。"
+                  : "Open the city guide at the top right to visit any destination."
                 : lang === "zh"
                   ? "河岸、屋顶，还有沿途的风景。"
                   : "The river, the rooftops, and everything in between."}
@@ -293,10 +314,18 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
         {!quiet && (
           <>
             <div
-              className="map-controls"
+              ref={controls}
+              role="group"
+              className="map-controls city-toolbar"
               aria-label={lang === "zh" ? "地图操作" : "Map controls"}
             >
-              <div className="map-views">
+              <button className="map-tools-toggle" ref={toolsButton}
+                aria-expanded={toolsOpen} aria-controls="city-tool-drawer"
+                onClick={() => setToolsOpen(!toolsOpen)}>
+                <Icon name="map" size={18} />
+                {lang === "zh" ? "地图工具" : "Map tools"}
+              </button>
+              <div className="city-tool-drawer" id="city-tool-drawer" hidden={!toolsOpen}>
                 <button
                   className="map-overview"
                   onClick={() => runtime.current?.overview()}
@@ -305,7 +334,7 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
                     lang === "zh" ? "总览整座城市" : "View the whole city"
                   }
                 >
-                  <Icon name="map" size={18} />
+                  <Icon name="map" size={18} />{lang === "zh" ? "全城总览" : "Overview"}
                 </button>
                 <button
                   className="airport-locate"
@@ -315,8 +344,6 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
                   <Icon name="plane" size={18} />
                   <span>{lang === "zh" ? "机场" : "Airport"}</span>
                 </button>
-              </div>
-              <div className="map-details">
                 <button
                   className="map-hints"
                   onClick={() => setHints(!hints)}
@@ -324,11 +351,10 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
                   aria-label={lang === "zh" ? "显示建筑入口" : "Show entrances"}
                   title={lang === "zh" ? "显示入口（H）" : "Show entrances (H)"}
                 >
-                  <Icon name="pin" size={18} />
+                  <Icon name="pin" size={18} />{lang === "zh" ? "入口标记" : "Entrances"}
                 </button>
                 <button
                   className="map-quiet"
-                  ref={quietButton}
                   onClick={startQuiet}
                   aria-label={
                     lang === "zh"
@@ -341,7 +367,14 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
                       : "Enjoy the city without controls"
                   }
                 >
-                  <Icon name="expand" size={18} />
+                  <Icon name="expand" size={18} />{lang === "zh" ? "沉浸欣赏" : "Quiet view"}
+                </button>
+                <button className="map-rotate" onClick={() => runtime.current?.rotate()}>
+                  <Icon name="rotate" size={18} />{lang === "zh" ? "旋转视角" : "Rotate view"}
+                </button>
+                <button className="map-motion" aria-pressed={paused} onClick={() => setPaused(!paused)}>
+                  <Icon name={paused ? "play" : "pause"} size={16} />
+                  {lang === "zh" ? (paused ? "继续动画" : "暂停动画") : (paused ? "Play motion" : "Pause motion")}
                 </button>
               </div>
               <div className="zoom-controls">
@@ -361,17 +394,6 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
                   −
                 </button>
               </div>
-              <div className="map-details">
-                <button
-                  className="map-rotate"
-                  onClick={() => runtime.current?.rotate()}
-                  aria-label={
-                    lang === "zh" ? "旋转城市视角" : "Rotate city view"
-                  }
-                  title={lang === "zh" ? "旋转视角" : "Rotate view"}
-                >
-                  <Icon name="rotate" size={18} />
-                </button>
                 <button
                   className="map-reset"
                   onClick={() => runtime.current?.reset()}
@@ -382,32 +404,6 @@ export const CityScene = forwardRef<CitySceneHandle, Props>(
                 >
                   <Icon name="locate" size={19} />
                 </button>
-              </div>
-              <button
-                className="map-motion"
-                onClick={() => setPaused(!paused)}
-                aria-pressed={paused}
-                aria-label={
-                  lang === "zh"
-                    ? paused
-                      ? "继续城市动画"
-                      : "暂停城市动画"
-                    : paused
-                      ? "Play city animations"
-                      : "Pause city animations"
-                }
-                title={
-                  lang === "zh"
-                    ? paused
-                      ? "继续动画"
-                      : "暂停动画"
-                    : paused
-                      ? "Play animations"
-                      : "Pause animations"
-                }
-              >
-                <Icon name={paused ? "play" : "pause"} size={16} />
-              </button>
             </div>
             <div className="city-map-help" id="city-map-help">
               <Icon name="move" size={15} />

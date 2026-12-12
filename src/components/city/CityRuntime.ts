@@ -316,7 +316,7 @@ export class CityRuntime {
       this.viewDirty = true;
       this.ready = true;
       performance.mark("city-scene-ready");
-      this.host.dataset.modelSource = "blender/city-v2.blend";
+      this.host.dataset.modelSource = "blender/city-v3.blend";
       this.host.dataset.animationClips = String(gltf.animations.length);
       this.host.dataset.sourceMeshes = String(this.hits.length);
       this.renderer.shadowMap.needsUpdate = true;

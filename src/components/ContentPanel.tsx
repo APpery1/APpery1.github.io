@@ -20,7 +20,6 @@ type Props = {
   slug?: string;
   onBack: () => void;
   onEnter: (place: PlaceId) => void;
-  onPlayRace: () => void;
 };
 
 function PanelFrame({
@@ -728,9 +727,7 @@ export function ContentPanel({
   slug,
   onBack,
   onEnter,
-  onPlayRace,
 }: Props) {
-  const { lang } = useI18n();
   useEffect(() => {
     const heading = document.querySelector<HTMLElement>(".inside h1");
     if (heading) {
@@ -749,34 +746,8 @@ export function ContentPanel({
       <Docs category={category} slug={slug} onEnter={onEnter} />
     ) : place === "album" ? (
       <Album />
-    ) : place === "contact" ? (
-      <Contact />
     ) : (
-      <div className="game-page">
-        <div className="game-sign">
-          PLAY
-          <br />
-          <span>鹈鹕 · 手机竞速</span>
-        </div>
-        <h1>{lang === "zh" ? "街角游戏厅" : "The corner arcade"}</h1>
-        <p>
-          {lang === "zh"
-            ? "城市高架就在这一扇门后。准备好了吗？"
-            : "The elevated highway is just behind this door. Ready?"}
-        </p>
-        <a
-          className="primary-button"
-          href="./game/play.html"
-          onClick={(event) => {
-            event.preventDefault();
-            onPlayRace();
-          }}
-        >
-          {lang === "zh" ? "进入游戏" : "Enter game"}{" "}
-          <Icon name="arrow" size={17} />
-        </a>
-        <p className="game-note">W / S 加减速　A / D 切道　R 重新开始</p>
-      </div>
+      <Contact />
     );
   return (
     <PanelFrame place={place} onBack={onBack}>
